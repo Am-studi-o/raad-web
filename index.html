@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>رعد</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0c0e;color:#e8e6e1;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  canvas{width:100%!important;height:100%!important;display:block}
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0c0e;z-index:9}
+  #bar{width:220px;height:4px;background:#23252a;border-radius:2px;overflow:hidden}
+  #bar i{display:block;height:100%;width:0;background:#c8542e;transition:width .2s}
+  #msg{font-size:14px;opacity:.75;text-align:center;padding:0 20px}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+<div id="load"><div style="font-size:22px;letter-spacing:.35em">رعد</div><div id="bar"><i></i></div><div id="msg">جارٍ التحميل…</div><button id="retry" style="display:none;background:#c8542e;color:#fff;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-size:15px;cursor:pointer">إعادة المحاولة</button></div>
+<script src="Build/webgl.loader.js"></script>
+<script>
+  const bar=document.querySelector('#bar i'),msg=document.getElementById('msg');
+  createUnityInstance(document.querySelector('#unity-canvas'),{
+    dataUrl:"Build/webgl.data.unityweb",
+    frameworkUrl:"Build/webgl.framework.js.unityweb",
+    codeUrl:"Build/webgl.wasm.unityweb",
+    streamingAssetsUrl:"StreamingAssets",
+    companyName:"RAAD",
+    productName:"RAAD Motion Test",
+    productVersion:"1.0",
+    showBanner:function(m,t){ if(t==='error') msg.textContent=m; }
+  },function(p){ bar.style.width=(100*p)+'%'; }).then(function(i){
+    document.getElementById('load').style.display='none'; window.game=i;
+    // a second instance in the same tab is what overruns the wasm stack: quit the old one first
+    window.addEventListener('beforeunload',function(){ try{ i.Quit(); }catch(_){ } });
+  }).catch(function(e){
+    msg.textContent='تعذر تشغيل اللعبة: '+e;
+    var b=document.getElementById('retry');
+    if(b){ b.style.display='block'; b.onclick=function(){ location.reload(); }; }
+  });
+</script>
+</body>
+</html>
